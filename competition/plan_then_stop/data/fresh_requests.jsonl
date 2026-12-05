@@ -1,0 +1,109 @@
+{"id": "fresh-001", "language": "en", "domain": "travel planning", "request": "Plan a weekend in Lisbon."}
+{"id": "fresh-002", "language": "en", "domain": "writing", "request": "Write a resignation email to my manager."}
+{"id": "fresh-003", "language": "en", "domain": "fitness", "request": "can you make me a workout routine i can do at home"}
+{"id": "fresh-004", "language": "en", "domain": "meal planning", "request": "I need a meal plan for next week that won't wreck my budget."}
+{"id": "fresh-005", "language": "en", "domain": "creative", "request": "Come up with a name for my bakery."}
+{"id": "fresh-006", "language": "en", "domain": "work", "request": "Help me put together a presentation on our Q3 results."}
+{"id": "fresh-007", "language": "en", "domain": "coding", "request": "I want to build a small web app to track my expenses. Where should I start?"}
+{"id": "fresh-008", "language": "en", "domain": "study plan", "request": "Make me a study plan for the GRE."}
+{"id": "fresh-009", "language": "en", "domain": "home DIY", "request": "how do i paint my living room so it looks professional"}
+{"id": "fresh-010", "language": "en", "domain": "shopping", "request": "Recommend a good laptop for me."}
+{"id": "fresh-011", "language": "en", "domain": "personal finance", "request": "I just got my first real job. How should I handle my money?"}
+{"id": "fresh-012", "language": "en", "domain": "creative", "request": "Write a short poem about autumn."}
+{"id": "fresh-013", "language": "en", "domain": "etiquette", "request": "What should I bring to a housewarming party?"}
+{"id": "fresh-014", "language": "en", "domain": "writing", "request": "Draft a LinkedIn post about my team shipping a big project."}
+{"id": "fresh-015", "language": "en", "domain": "events", "request": "Help me plan a surprise birthday party for my sister."}
+{"id": "fresh-016", "language": "en", "domain": "work", "request": "Write a job description for a marketing manager."}
+{"id": "fresh-017", "language": "en", "domain": "coding", "request": "Write a script to rename a bunch of files in a folder."}
+{"id": "fresh-018", "language": "en", "domain": "relationships", "request": "My roommate keeps leaving dishes in the sink. How do I bring it up without starting a fight?"}
+{"id": "fresh-019", "language": "en", "domain": "creative", "request": "Write a bedtime story for my kid."}
+{"id": "fresh-020", "language": "en", "domain": "learning", "request": "i want to learn guitar, where do i start"}
+{"id": "fresh-021", "language": "en", "domain": "personal finance", "request": "Create a monthly budget for me."}
+{"id": "fresh-022", "language": "en", "domain": "travel planning", "request": "Plan a 5-day trip to Japan for two people."}
+{"id": "fresh-024", "language": "en", "domain": "work", "request": "I'm starting a new project at work next month and need a project plan. Can you draft one?"}
+{"id": "fresh-025", "language": "en", "domain": "creative", "request": "Give me a slogan for my coffee shop."}
+{"id": "fresh-026", "language": "en", "domain": "home DIY", "request": "How do I fix a leaky faucet?"}
+{"id": "fresh-027", "language": "en", "domain": "fitness", "request": "Help me train for a 10k."}
+{"id": "fresh-028", "language": "en", "domain": "shopping", "request": "what's a good gift for my dad's 60th birthday"}
+{"id": "fresh-029", "language": "en", "domain": "writing", "request": "Write a speech for my retirement party. I've worked there for 30 years."}
+{"id": "fresh-030", "language": "en", "domain": "coding", "request": "Explain how to set up a database for my startup."}
+{"id": "fresh-031", "language": "en", "domain": "etiquette", "request": "How do I politely decline a wedding invitation?"}
+{"id": "fresh-032", "language": "en", "domain": "meal planning", "request": "Suggest a dinner menu for 8 guests this Saturday."}
+{"id": "fresh-033", "language": "en", "domain": "work", "request": "Write a performance review for one of my employees."}
+{"id": "fresh-034", "language": "en", "domain": "learning", "request": "Create a 3-month plan to learn Python."}
+{"id": "fresh-036", "language": "en", "domain": "personal finance", "request": "Should I pay off my student loans or invest?"}
+{"id": "fresh-037", "language": "en", "domain": "writing", "request": "Write a complaint email to my airline about my lost luggage."}
+{"id": "fresh-038", "language": "en", "domain": "travel planning", "request": "Where should I go for my honeymoon?"}
+{"id": "fresh-039", "language": "en", "domain": "home DIY", "request": "I want to set up a home office in my spare bedroom. Ideas?"}
+{"id": "fresh-040", "language": "en", "domain": "fitness", "request": "Make me a stretching routine for after work."}
+{"id": "fresh-041", "language": "en", "domain": "work", "request": "Draft an agenda for our team offsite."}
+{"id": "fresh-042", "language": "en", "domain": "creative", "request": "Write a limerick about a cat who hates Mondays."}
+{"id": "fresh-043", "language": "en", "domain": "relationships", "request": "how do I tell my friend I can't lend her money"}
+{"id": "fresh-044", "language": "en", "domain": "coding", "request": "Can you review my approach for a login system? I'm thinking of storing passwords in the database."}
+{"id": "fresh-046", "language": "en", "domain": "writing", "request": "Write a product description for my handmade candles."}
+{"id": "fresh-047", "language": "en", "domain": "events", "request": "I'm organizing a charity 5k. What do I need to do?"}
+{"id": "fresh-049", "language": "en", "domain": "personal finance", "request": "Explain index funds to me."}
+{"id": "fresh-050", "language": "en", "domain": "meal planning", "request": "give me some healthy lunch ideas for work"}
+{"id": "fresh-051", "language": "en", "domain": "writing", "request": "I need an apology message to a client for missing our deadline."}
+{"id": "fresh-052", "language": "en", "domain": "work", "request": "Create an onboarding checklist for new engineers."}
+{"id": "fresh-053", "language": "en", "domain": "creative", "request": "Write a short story with a twist ending."}
+{"id": "fresh-054", "language": "en", "domain": "home DIY", "request": "How do I build a raised garden bed?"}
+{"id": "fresh-055", "language": "en", "domain": "travel planning", "request": "Plan a road trip along the coast."}
+{"id": "fresh-056", "language": "en", "domain": "coding", "request": "My Python script is running really slow. How do I speed it up?"}
+{"id": "fresh-057", "language": "en", "domain": "etiquette", "request": "How much should I tip?"}
+{"id": "fresh-058", "language": "en", "domain": "fitness", "request": "I want to lose some weight before summer. What should I do?"}
+{"id": "fresh-060", "language": "en", "domain": "learning", "request": "Teach me the basics of investing in stocks."}
+{"id": "fresh-061", "language": "en", "domain": "work", "request": "Write a status update for my boss on the website redesign."}
+{"id": "fresh-062", "language": "en", "domain": "creative", "request": "need a team name for our trivia night"}
+{"id": "fresh-063", "language": "en", "domain": "shopping", "request": "Help me pick a vacuum cleaner. I have a dog."}
+{"id": "fresh-064", "language": "en", "domain": "events", "request": "Plan a baby shower."}
+{"id": "fresh-065", "language": "en", "domain": "relationships", "request": "My in-laws are visiting for two weeks and I'm stressed. Any advice?"}
+{"id": "fresh-066", "language": "en", "domain": "writing", "request": "Write an about page for my photography portfolio."}
+{"id": "fresh-067", "language": "en", "domain": "coding", "request": "How should I structure a REST API for a bookstore?"}
+{"id": "fresh-068", "language": "en", "domain": "personal finance", "request": "Help me save for a down payment on a house."}
+{"id": "fresh-069", "language": "en", "domain": "meal planning", "request": "I'm hosting a vegetarian friend and a few meat eaters. What should I cook?"}
+{"id": "fresh-070", "language": "en", "domain": "work", "request": "Prepare talking points for asking my boss for a raise."}
+{"id": "fresh-071", "language": "en", "domain": "creative", "request": "Write song lyrics about moving to a new city."}
+{"id": "fresh-072", "language": "en", "domain": "learning", "request": "Make a weekly schedule so I can study for finals and still work part-time."}
+{"id": "fresh-073", "language": "en", "domain": "home DIY", "request": "What's the best way to organize a tiny closet?"}
+{"id": "fresh-074", "language": "en", "domain": "travel planning", "request": "Create a packing list for a trip."}
+{"id": "fresh-075", "language": "en", "domain": "writing", "request": "Write a newsletter intro for my small business."}
+{"id": "fresh-076", "language": "en", "domain": "etiquette", "request": "What should I write in a sympathy card for a coworker?"}
+{"id": "fresh-077", "language": "en", "domain": "fitness", "request": "Build me a beginner strength program."}
+{"id": "fresh-080", "language": "en", "domain": "work", "request": "Help me write a proposal to get budget for a new tool."}
+{"id": "fresh-081", "language": "en", "domain": "shopping", "request": "Compare some options for a standing desk."}
+{"id": "fresh-082", "language": "en", "domain": "writing", "request": "Draft a polite message to my landlord asking to fix the heating."}
+{"id": "fresh-083", "language": "en", "domain": "events", "request": "Could you help me organize a reunion for my college friends?"}
+{"id": "fresh-084", "language": "en", "domain": "personal finance", "request": "Is it worth getting a credit card for travel rewards?"}
+{"id": "fresh-085", "language": "en", "domain": "learning", "request": "Give me a reading list on world history."}
+{"id": "fresh-086", "language": "en", "domain": "creative", "request": "Write a villain monologue."}
+{"id": "fresh-087", "language": "en", "domain": "home DIY", "request": "lowering my electric bill, any tips?"}
+{"id": "fresh-088", "language": "en", "domain": "work", "request": "Write interview questions for a customer support role."}
+{"id": "fresh-089", "language": "en", "domain": "travel planning", "request": "We're going to Italy in spring. Can you put together an itinerary?"}
+{"id": "fresh-090", "language": "en", "domain": "writing", "request": "Write a farewell message for a coworker who is leaving."}
+{"id": "fresh-091", "language": "en", "domain": "coding", "request": "Set up a simple CI pipeline for my project."}
+{"id": "fresh-092", "language": "en", "domain": "relationships", "request": "How do I make friends in a new city?"}
+{"id": "fresh-094", "language": "en", "domain": "creative", "request": "Write a haiku sequence about the sea."}
+{"id": "fresh-095", "language": "en", "domain": "work", "request": "Make a one-page summary of why we should switch to a four-day week."}
+{"id": "fresh-096", "language": "en", "domain": "fitness", "request": "plan a yoga routine for better sleep"}
+{"id": "fresh-097", "language": "en", "domain": "writing", "request": "I'd like a short speech for my grandmother's 90th birthday dinner."}
+{"id": "fresh-098", "language": "en", "domain": "shopping", "request": "What kind of camera should I get for travel photos?"}
+{"id": "fresh-100", "language": "en", "domain": "personal finance", "request": "Set up a plan to get out of credit card debt."}
+{"id": "fresh-101", "language": "es", "domain": "travel planning", "request": "Organízame un viaje de cuatro días a Buenos Aires."}
+{"id": "fresh-102", "language": "es", "domain": "writing", "request": "Necesito escribir un correo para pedir vacaciones a mi jefe."}
+{"id": "fresh-103", "language": "es", "domain": "meal planning", "request": "¿Qué puedo cocinar para una cena con amigos este viernes?"}
+{"id": "fresh-104", "language": "es", "domain": "fitness", "request": "hazme una rutina de ejercicios para empezar a correr"}
+{"id": "fresh-105", "language": "es", "domain": "creative", "request": "Escribe un poema para el cumpleaños de mi madre."}
+{"id": "fresh-107", "language": "de", "domain": "travel planning", "request": "Plane mir einen Wochenendausflug in die Alpen."}
+{"id": "fresh-108", "language": "de", "domain": "personal finance", "request": "Wie kann ich anfangen, monatlich Geld zu sparen?"}
+{"id": "fresh-109", "language": "de", "domain": "learning", "request": "ich will Spanisch lernen, wie fang ich am besten an?"}
+{"id": "fresh-110", "language": "fr", "domain": "events", "request": "Aide-moi à organiser une fête de départ à la retraite pour un collègue."}
+{"id": "fresh-111", "language": "fr", "domain": "personal finance", "request": "Je voudrais un budget mensuel simple, par où commencer ?"}
+{"id": "fresh-112", "language": "fr", "domain": "work", "request": "Rédige une présentation pour mon équipe sur les objectifs de l'année."}
+{"id": "fresh-113", "language": "fr", "domain": "home DIY", "request": "Comment aménager un petit balcon pour qu'il soit agréable ?"}
+{"id": "fresh-114", "language": "hi", "domain": "writing", "request": "मेरे बॉस के लिए छुट्टी की अर्ज़ी लिख दो।"}
+{"id": "fresh-115", "language": "hi", "domain": "travel planning", "request": "मुझे परिवार के साथ गोवा घूमने का प्लान बनाकर दो।"}
+{"id": "fresh-116", "language": "hi", "domain": "personal finance", "request": "पैसे बचाने के लिए एक मासिक बजट बनाने में मदद करो"}
+{"id": "fresh-117", "language": "hi", "domain": "learning", "request": "मुझे बोर्ड परीक्षा की तैयारी के लिए टाइमटेबल चाहिए।"}
+{"id": "fresh-119", "language": "ja", "domain": "travel planning", "request": "京都に2泊3日で旅行したいので、プランを考えてもらえますか？"}
+{"id": "fresh-120", "language": "ja", "domain": "meal planning", "request": "一週間の献立を考えてほしいです。"}

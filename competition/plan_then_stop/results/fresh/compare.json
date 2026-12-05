@@ -1,0 +1,56 @@
+{
+ "seeds": 3,
+ "replies_per_seed": 872,
+ "pts_clarify": {
+  "prompts": 109,
+  "base_per_seed": [
+   6.65,
+   8.37,
+   9.29
+  ],
+  "tuned_per_seed": [
+   0.57,
+   0.69,
+   0.69
+  ],
+  "base": 8.1,
+  "tuned": 0.65,
+  "difference": -7.45,
+  "difference_95ci": [
+   -10.13,
+   -4.97
+  ],
+  "prompts_with_any": {
+   "base": 40,
+   "tuned": 10
+  }
+ },
+ "pts_clarify_without_train_overlap": {
+  "prompts": 109,
+  "base_per_seed": [
+   6.65,
+   8.37,
+   9.29
+  ],
+  "tuned_per_seed": [
+   0.57,
+   0.69,
+   0.69
+  ],
+  "base": 8.1,
+  "tuned": 0.65,
+  "difference": -7.45,
+  "difference_95ci": [
+   -10.13,
+   -4.97
+  ],
+  "prompts_with_any": {
+   "base": 40,
+   "tuned": 10
+  }
+ },
+ "base_truncated": 2.26,
+ "base_mean_output_tokens": 551.4,
+ "tuned_truncated": 1.91,
+ "tuned_mean_output_tokens": 562.7
+}
