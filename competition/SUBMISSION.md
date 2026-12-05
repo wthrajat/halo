@@ -7,36 +7,58 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-inkling
 - Model: thinkingmachines/Inkling-2-Mini
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Category (optimization tracks): none, post-training track
+- Reference row (optimization tracks): none
+- Best-use tracks: modal
 - Team lead: @wthrajat
 - Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Inkling 2 Mini often plans a clarifying tool call in its reasoning, writes a short lead-in and ends the turn
+without the call. I trained a rank-32 LoRA on the text tower's attention with Halo's DPO, on 200 pairs that
+fork at the two tokens where the turn goes wrong: after the reasoning, and after the lead-in. The pairs are token
+ids, because no message list can express a fork inside a turn. Halo's DPO trainer already accepted token-id pairs,
+but `scripts/training/preference/dpo.py` ran every dataset through the chat template first; I changed its data
+step (`halo/entrypoints/data_setup.py`) to pass them through, with a test and a docs line. vLLM drops LoRA on
+this model without an error, so the evaluated checkpoint is the adapter merged into the release's attention.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Plan-then-stop on 150 held-out clarification chats: 11.94% of replies for the base model, 0.78% after training
+(lower is better). Mean of per-chat rates over sampling seeds 0, 1 and 2, 8 replies per chat at temperature 1.0,
+thinking effort 0.9 and 2,000 tokens, one H200, vLLM nightly f8d3513, labels from the deterministic `label_v2`
+rule.
+
+- Without the 12 chats that resemble a training request: 12.68% to 0.85%.
+- Tool call on a direct question, 60 chats: 9.51% to 9.72%.
+- Plan-then-stop with no tool declared, 30 chats: 0.0% to 0.0%.
+- Valid tool calls on agentic coding tasks, 30 tasks: 98.47% to 99.44%.
+- Replies cut at the token cap: 0.94% to 0.69%. Tokens per reply: 396.3 to 412.7.
+- Greedy benchmarks: BFCL irrelevance, a tool call when none fits, 23.22% to 24.02%; BFCL all five categories
+  82.64% to 82.22%; IFEval prompt-level strict 79.48% to 81.70%; GSM8K strict match 91.36% to 92.12%.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python competition/plan_then_stop/evaluate.py --engine vllm --model wthrajat/Inkling-2-Mini-plan-then-stop-Halo --seed 0
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One H200, about 8 minutes per run, in `vllm/vllm-openai:nightly-f8d35134050854e7f3fabae9d16a070d98132e05` (Halo's
+Inkling vLLM image predates Inkling 2 Mini). Run it with `--model thinkingmachines/Inkling-2-Mini` for the base,
+seeds 0 to 2, then `compare.py`. Training: `python scripts/training/preference/dpo.py
+examples/preference/inkling2/dpo-inkling2-mini-plan-then-stop-lora.yaml` on one H200 in the Halo 1.3.0 image with
+this checkout, about 10 minutes; `merge_adapter.py` then folds step 25 into a copy of the release.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+BUILDS_ON
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+One model and one failure; the eval is mostly English (236 of 270 chats). The label is a rule (precision .86,
+recall .92 against the study's model-rated gold set), not a human judgement. 22 of 150 clarification chats still
+show at least one early stop in 24 replies.
 
 ## Acknowledgment
 

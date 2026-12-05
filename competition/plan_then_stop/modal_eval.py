@@ -18,8 +18,9 @@ from pathlib import Path
 import modal
 
 HALO_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
-# Inkling-2-Mini needs vLLM 0.35 or later; Halo's Inkling vLLM image predates it.
-VLLM_IMAGE = "vllm/vllm-openai:nightly"
+# Inkling-2-Mini needs vLLM 0.35 or later; Halo's Inkling vLLM image predates it. This is the nightly every number
+# was measured on (vLLM 0.35.0rc1.dev290+gf8d351340), pinned by its commit.
+VLLM_IMAGE = "vllm/vllm-openai:nightly-f8d35134050854e7f3fabae9d16a070d98132e05"
 VOLUME_ROOT = Path("/mnt/halo")
 HERE = Path(__file__).resolve().parent
 ENV = {"HF_HOME": f"{VOLUME_ROOT}/hf", "TMPDIR": "/tmp"}
