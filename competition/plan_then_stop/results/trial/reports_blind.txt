@@ -1,0 +1,126 @@
+=== R1 ===
+Here's what I found in the UI code, in rough order of severity. I could only review statically (no build run), so the first item is the only certain build-breaker.
+
+## Broken / won't compile
+
+**`src/components/report/share-actions.tsx` — missing modules.** It imports `ShareMenu` from `./share-menu` and `xPostUrl` from `./share-post`, but neither `src/components/report/share-menu.tsx` nor `src/components/report/share-post.ts` exists in the repo. The build, typecheck, lint, and page load all fail on this. The `ShareMenu` usage (`disabled`, `isDone`, `onPostToX`, `onCopyLink`) and `xPostUrl(report, href)` call imply two small files are simply absent — they need to be written (a dropdown/popover with Copy link + Post to X, and an `https://twitter.com/intent/tweet?text=…` builder).
+
+## Likely runtime bugs
+
+**`src/components/report/export-file.ts` — `downloadBlob()` revokes the object URL immediately.** It does `link.click()` then synchronously `URL.revokeObjectURL(url)`. Revoking synchronously after the click can cancel the download before it starts (especially on some browsers). Wrap the revoke in a `setTimeout`/`setTimeout(..., 0)` at minimum.
+
+**`src/components/report/stat-tiles.tsx` — `busiest` can point at the in-progress partial bucket.** `peakIndex` (in `src/lib/series-stats.ts`) returns the *last* index on ties, so when counts are all equal (e.g. an all-zero period, or a flat period), the "Busiest week/month" tile picks the final, partial bucket and presents the still-filling-up period as the peak. Settled buckets should be excluded from the peak pick (or at least ties broken toward settled buckets).
+
+**`src/components/report/stat-tiles.tsx` — "New" is shown for an empty previous period even when the current period is also empty.** `ChangeValue` shows "New" whenever `formatPercentChange` returns null, which is exactly the case when `previousTotal === 0` — including when `total === 0`. An empty period then displays "New", which reads as "first time" when actually it's just "nothing happened".
+
+## Smaller/softer issues
+
+- **`src/components/report/leaderboard-list.tsx` — ranks renumber when bots are hidden.** When `hideBots` is on, the visible list is the filtered set and `index + 1` is used as the rank, so real #1 shows as #1 while a bot-only leaderboard-adjacent entry shifts. If ranks should reflect the full leaderboard, the rank should come from the unfiltered list.
+- **`src/components/report/share-actions.tsx` — `flash()` uses un-tracked `setTimeout`.** Multiple rapid actions can stack stale timeouts that clear a newer message early; a single stored timeout ref is the usual fix.
+- **`src/components/report/contributors-panel.tsx` — `PANEL_SUMMARY` is used in the component before its declaration** (declared at the bottom of the module). This works at runtime today, but it's fragile and reads backwards; move it above the component.
+- **`src/components/report/report-navigation.tsx` — optimistic `pendingHref` is reset by transition completion, but `PendingFade` renders its loading overlay from `pendingHref` rather than the transition's `isPending`.** Since `useOptimistic` only resets when the transition's `setState` settles, a slow/errored navigation can leave the 40%-opacity + loading-card overlay stuck until the transition fully finishes. Worth double-checking against your Next/React 16 semantics; driving it from `startTransition`'s pending state would be more robust.
+- **`src/components/chart/chart-geometry.ts` / `chart-svg.tsx` — peak label and axis sync are duplicated** (`PrChart` and `ChartSvg` each recompute the same y-scale), so any diverging change to one silently mis-positions the tooltip. Not a bug today, but the two should share the scale computation.
+- **`src/components/report/report-card.tsx` — `heading` semantics in the export variant**: the export renders an `<h2>` wrapping the same content used as `<h1>` on screen, inside an `aria-hidden` stage — fine, but if the export stage ever becomes reachable/announced it would be nested under the real `<h1>`.
+- **`src/components/report/export-file.ts` / `report-card.tsx` — `EXPORT_WIDTH = 1200` fixed width** with `style={{ width }}` on the article is fine, but the screen variant relies on `@container` queries — the two variants will no longer share layout behavior if either changes; just noting the coupling.
+
+The one hard failure is the missing `share-menu`/`share-post` modules; everything else is edge-case polish. If you want, I can implement the two missing files and fix the `downloadBlob` revoke and the two stat-tile issues next.
+
+=== R2 ===
+Here's what I found in the UI layer, ordered by severity:
+
+## Build-breaking
+
+**1. `src/components/report/share-actions.tsx` — imports two modules that don't exist**
+
+- Line 11: `import { ShareMenu } from "./share-menu";` — `share-menu.tsx` is missing from `src/components/report/`
+- Line 12: `import { xPostUrl } from "./share-post";` — `share-post.ts` is missing too
+
+Both are used with a specific contract:
+- `<ShareMenu disabled={...} isDone={...} onPostToX={fn} onCopyLink={fn} />` — a button/menu component with those props
+- `xPostUrl(report, window.location.href)` — `report` is the `ReportData` (`{ resolved, series }`), second arg is the URL string; returns a URL to open in a new tab
+
+Until these are written, anything importing `share-actions` (i.e. `report-view.tsx`) fails to compile.
+
+## Real behavior bugs
+
+**2. `src/components/search-form.tsx` — stale target in the header search box across navigations**
+
+`useState(defaultValue)` only reads `defaultValue` on mount. In `report-page.tsx`, `HeaderSearch` re-renders with new params when you move from `/vercel` to `/facebook/react`, but the same `SearchForm` instance is reconciled (not remounted), so the input keeps showing the previous target while the URL says the new one. Fix: key the form by the target (e.g. `<SearchForm key={target ? targetLabel(target) : ""} ... />`) or derive the value from props.
+
+**3. `src/components/report/export-file.ts` — `URL.revokeObjectURL` fires before the download starts**
+
+`downloadBlob` revokes the object URL synchronously right after `link.click()`. Some browsers cancel the download when the blob URL is revoked in the same task. Revoking in a `setTimeout` (or on `load`/click completion) is the reliable pattern.
+
+## Nits / worth a look
+
+**4. `src/components/chart/chart-axes.tsx` — year label can be skipped at a year boundary**
+
+`XAxisLabel` decides `showYear` by comparing with the *previous labeled tick* (`labelIndices[position - 1]`), not the previous bucket. If a year boundary falls between two drawn labels (possible with `pickLabelIndices` decimating month/week/day ticks), the year never appears under either tick.
+
+**5. `src/components/report/contributors-panel.tsx` — throws raw objects, catch can receive non-`SerializedGithubError`**
+
+`fetchLeaderboard` does `throw body.error ?? {...}` (a plain object, not an `Error`), and the `catch` in `load()` just casts whatever arrives — including a network `TypeError` or a JSON parse failure — to `SerializedGithubError` and renders `.message`. It usually "works" by accident; worth normalizing the error shape before storing it.
+
+Also worth a quick check since I didn't run a build (no `node_modules`): `next.config.ts` — if it doesn't whitelist the `avatarUrl` hosts from `resolveTarget`/`contributors-list` in `next/image` remote patterns, every avatar will fail to render.
+
+Everything else I read (`pr-chart`, `chart-svg`, `chart-tooltip`, `chart-geometry`, `chart-axes`, `report-card`, `report-view`, `report-controls`, `segmented-control`, `weekly-toggle`, `stat-tiles`, `data-table`, `report-details`, `leaderboard-list`, `loading-copy`/`loading-steps`, `skeleton-steps`, `report-skeleton`, `report-message`, `share-actions` core logic, `theme-toggle`, `search-form`, `site-header`/`footer`, `layout`, `globals.css`) looks internally consistent — the only concrete UI bugs are the missing share modules, the stale search value, and the blob-URL race.
+
+=== R3 ===
+Here's what I found reviewing the UI code. Note that I could not install dependencies, run `tsc`, `next build`, or the test suite (no `node_modules` in the repo), so findings are from reading the code.
+
+## Broken (build failure)
+
+**1. Missing files imported by `share-actions.tsx` — the report page can't compile.**
+`src/components/report/share-actions.tsx` (lines 11–12) imports two modules that don't exist:
+- `./share-menu` — `ShareMenu` (used for the Copy link / Post to X actions)
+- `./share-post` — `xPostUrl(report, href)` (used by `postToX`, line 81)
+
+Neither file exists anywhere in the repo, and nothing else defines either symbol. Since `share-actions.tsx` is pulled in by `report-view.tsx` → `report-page.tsx`, every report page (`[owner]`, `[owner]/[repo]`) fails to build/typecheck. This is the one thing that definitively breaks the app — the fix is to create those two modules (or remove/replace the Share menu), which means the "copy link" and "post to X" features can't work as-is.
+
+## Suspicious / likely issues (not proven broken)
+
+**2. `use-element-width.ts` uses `useLayoutEffect` in a component that is server-rendered** (`"use client"`, used inside the client-side-but-SSR'd `PrChart`). React logs a "useLayoutEffect does nothing on the server" warning during SSR for that. It still works client-side, but if you want a clean console, guard it with the `typeof window` / `useEffect` fallback pattern.
+
+**3. `layout.tsx` — `Hubot_Sans` from `next/font/google` with `axes: ["wdth"]`.** Unverifiable offline — if Hubot Sans's Google Fonts metadata doesn't expose a `wdth` axis (or requires an explicit `weight`/`style` spec), `next build` will fail at font resolution. Worth a build check. (Mona Sans's `axes: ["wdth"]` is a known-good pattern.)
+
+## Smaller observations (not necessarily bugs)
+
+- `contributors-panel.tsx`: if `fetch` itself throws (network failure), the raw `TypeError` is cast to `SerializedGithubError` and rendered via `state.error.message`. Harmless but displays a browser error string instead of a tidy message.
+- `pr-chart.tsx` tooltip / `ChartTooltip`: `top` is clamped to `0` but the fixed `TOOLTIP_WIDTH`/`GAP_FROM_BAND` placement is a heuristic; very tall bars with a small container can crowd the tooltip over the plot. Cosmetic, not functional.
+- `segmented-control.tsx` and `leaderboard-list.tsx` rely on Tailwind's `has-checked:` / `grid-cols-subgrid` — both are newer Tailwind v4 features and depend on the stylesheet actually generating them; worth a visual check.
+- `report-controls.tsx` / `report-navigation.tsx` use the `useOptimistic` + `router.replace`-inside-`startTransition` pattern correctly (the optimistic setter is dispatched inside the transition, which is required). Nothing broken there.
+
+## Verified fine (no issues found)
+
+- `loading-copy.ts`, `skeleton-steps.tsx`, `loading-steps.tsx` — match the tests in `loading-copy.test.ts` and `chart-geometry.test.ts`; no mismatches.
+- `report-controls.tsx` weekly-toggle logic (stale weekly flag correctly resets when the selected range doesn't allow weeks), `chart-geometry.ts` label picking (latest bucket always labeled), `series-stats.ts` (partial bucket excluded from average, most-recent peak wins), and `search-form.tsx` query preservation all check out.
+- No other missing imports or dead references; `report-details.tsx`'s `scopeSentence` export (imported by `report-card.tsx`) exists and is used consistently.
+
+**Bottom line:** the app is not currently runnable — the missing `./share-menu` and `./share-post` modules are the one hard break. Everything else I flagged is minor or unverifiable without a build.
+
+=== R4 ===
+Here's what I found, ordered by severity. One caveat up front: I did not run the build/typecheck or a dev server, so the first item is a static-analysis finding — everything else is a code-reading observation and could be worth verifying in the browser.
+
+## Build-breaking
+
+1. **Missing modules imported by `src/components/report/share-actions.tsx`** — it imports `{ ShareMenu } from "./share-menu"` and `{ xPostUrl } from "./share-post"` (lines 11–12), but neither `src/components/report/share-menu.tsx` nor `src/components/report/share-post.ts(x)` exists in the repo. As it stands the report page can't compile. The two missing pieces are the only untested calls in the file: `<ShareMenu disabled={...} isDone={...} onPostToX={...} onCopyLink={...} />` (line ~105) and `xPostUrl(report, window.location.href)` (line ~81).
+
+## Likely UI bugs
+
+2. **Stale target in the header search form** — `src/components/report/report-page.tsx` renders `<SearchForm defaultValue={...} />` inside the persistent `SiteHeader`. `SearchForm` (`src/components/search-form.tsx`) initializes `useState(defaultValue)` and never re-syncs when the prop changes, so on an in-place navigation (e.g. the form's own `router.push()` to a new org) the input keeps showing the old target. It should be re-keyed per target or sync state from the prop.
+
+3. **`downloadBlob` revokes the object URL synchronously** — `src/components/report/export-file.ts` line 16: `URL.revokeObjectURL(url)` runs immediately after `link.click()`, which can cancel the download before it starts in some browsers. The revoke is usually deferred (e.g. `setTimeout` / `requestAnimationFrame`).
+
+4. **Tooltip can overflow the chart** — `src/components/chart/chart-tooltip.tsx` clamps only `left`: `top: Math.max(barTop - 12, 0)` never accounts for tooltip height. For short bars `barTop` is near the baseline, so the tooltip extends below the chart container and over the content beneath it. The vertical position should also be clamped to the container (or the tooltip should flip above/below).
+
+5. **Peak label can run past the card edge** — `src/components/chart/chart-svg.tsx` (lines ~100–109) draws the max-count label with `textAnchor="middle"` at the peak bar's center, and the `<svg>` is `overflow-visible`. When the peak is the last (partial) bucket, the label is centered on the right edge and spills past the plot into/through the card border (right margin is only 8px on screen).
+
+6. **Timezone inconsistency in the rate-limit note** — `src/lib/format.ts` `formatTime` uses `new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" })` with **no `timeZone`**, while everything else in the report is UTC (the details note literally says "Dates are UTC"). It's used for `rateLimit.resetAt` in `report-details.tsx` (`budgetNote`) and `report-message.tsx` ("It resets at …"), so the reset time can be rendered in the wrong timezone.
+
+## Lower-confidence / worth a look
+
+7. **Avatar `next/image` with SVGs** — `report-card.tsx` and `leaderboard-list.tsx` render `resolved.avatarUrl` / `contributor.avatarUrl` via `next/image` with no `unoptimized` or `dangerouslyAllowSVG` handling. SVG avatars (e.g. some user/org avatars) may fail to optimize depending on the Next image config; worth checking `next.config.ts`.
+8. **Leaderboard "share" and bar fractions shift when bots are hidden** — `leaderboard-list.tsx` computes `barFraction` relative to the top hidden-filtered contributor and `share` against the unfiltered `leaderboard.total`, so hiding bots rescales the bar column without notice. Probably acceptable, but inconsistent.
+9. **`WeeklyToggle` aria-pressed when disabled** — `weekly-toggle.tsx` sets `aria-pressed={pressed && !disabled}`; internally harmless (a disabled control is already un-pressible), but the visible "Weekly" pressed state and the announced state can disagree for weekly-style ranges that fall back to months.
+
+Tests I could not confirm by running: the three `*.test.ts` files exist but I didn't execute them; the biggest functional risk is item 1 (the report page does not build), followed by the stale-input bug in item 2, which affects the main navigation flow of the report page.

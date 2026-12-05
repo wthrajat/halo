@@ -1,0 +1,42 @@
+{
+"R1": [
+{"claim":"share-menu / share-post modules missing (build break)","verdict":"SNAPSHOT ARTIFACT","evidence":"src/components/report/share-menu.tsx, share-post.ts exist on disk but are untracked (git status ??), so invisible to the snapshot; share-actions.tsx:11-12 imports resolve."},
+{"claim":"downloadBlob revokes object URL synchronously after click","verdict":"UNSURE","evidence":"export-file.ts:16 does revoke right after link.click(); true in code, but whether it cancels downloads is browser-dependent and common practice works in major browsers."},
+{"claim":"Busiest tile can pick the in-progress partial bucket on ties","verdict":"MINOR/STYLE","evidence":"series-stats.ts:3 uses >= (latest wins on tie), stat-tiles.tsx:42; only on a genuine tie, so value shown is still correct."},
+{"claim":"'New' shown when both current and previous period are 0","verdict":"REAL","evidence":"format.ts formatPercentChange returns null when previous===0; stat-tiles.tsx:22 renders 'New' even if total is 0."},
+{"claim":"Leaderboard ranks renumber when bots hidden","verdict":"NOT REAL","evidence":"leaderboard-list.tsx rank={index+1} over the filtered list is the intended ranking of visible rows; the claim is incoherent."},
+{"claim":"flash() uses untracked setTimeout","verdict":"MINOR/STYLE","evidence":"share-actions.tsx:33-36; a stale timer can clear a newer message early only if actions are triggered within 2.2s."},
+{"claim":"PANEL_SUMMARY declared after component","verdict":"MINOR/STYLE","evidence":"contributors-panel.tsx bottom const used only at render time; works fine."},
+{"claim":"PendingFade overlay stuck because driven by optimistic pendingHref","verdict":"NOT REAL","evidence":"report-navigation.tsx:21-32,57: useOptimistic is designed to reset when the transition ends; that is the intended pending state."},
+{"claim":"Chart y-scale duplicated between PrChart and ChartSvg","verdict":"MINOR/STYLE","evidence":"pr-chart.tsx:48 and chart-svg.tsx both call buildYAxis; shared function, no bug."},
+{"claim":"Export variant uses h2 inside aria-hidden stage","verdict":"NOT REAL","evidence":"report-card.tsx:30 and share-actions.tsx:116 stage is aria-hidden + inert, offscreen; no a11y problem."},
+{"claim":"EXPORT_WIDTH fixed width couples to container queries","verdict":"MINOR/STYLE","evidence":"report-card.tsx:14,37; speculative coupling note."}
+],
+"R2": [
+{"claim":"share-menu / share-post modules missing (build break)","verdict":"SNAPSHOT ARTIFACT","evidence":"Files exist untracked in src/components/report/ (share-menu.tsx, share-post.ts)."},
+{"claim":"Header SearchForm shows stale target across navigations (useState(defaultValue))","verdict":"NOT REAL","evidence":"search-form.tsx:19 does seed state once, but report-page.tsx renders inside the page segment, which Next remounts when dynamic params change; input also already holds the typed target on submit. Not demonstrable from code."},
+{"claim":"downloadBlob revokes URL before download starts","verdict":"UNSURE","evidence":"export-file.ts:16; code as described, browser behaviour not settleable by reading."},
+{"claim":"XAxisLabel can skip year at a boundary because it compares to previous labeled tick","verdict":"NOT REAL","evidence":"chart-axes.tsx:50 shows year when it differs from previous labeled tick (and on the first), so any boundary between consecutive labels shows the year."},
+{"claim":"contributors-panel throws raw objects / casts non-SerializedGithubError","verdict":"MINOR/STYLE","evidence":"contributors-panel.tsx:35,50; a network TypeError still has .message which is rendered."},
+{"claim":"next.config may not whitelist avatar hosts","verdict":"NOT REAL","evidence":"next.config.ts remotePatterns includes avatars.githubusercontent.com."}
+],
+"R3": [
+{"claim":"share-menu / share-post modules missing (build break)","verdict":"SNAPSHOT ARTIFACT","evidence":"Files exist untracked in src/components/report/."},
+{"claim":"useLayoutEffect in use-element-width warns during SSR","verdict":"NOT REAL","evidence":"package.json react ^19.3.1; React 19 removed the useLayoutEffect SSR warning."},
+{"claim":"Hubot_Sans axes ['wdth'] may fail build","verdict":"NOT REAL","evidence":"node_modules next font-data.json lists Hubot Sans with a wdth axis (75-125)."},
+{"claim":"Raw network TypeError rendered in contributors panel","verdict":"MINOR/STYLE","evidence":"contributors-panel.tsx:50-52; shows browser error string such as 'Failed to fetch'."},
+{"claim":"Tooltip placement heuristic can crowd plot for tall bars","verdict":"MINOR/STYLE","evidence":"chart-tooltip.tsx:55; cosmetic and speculative."},
+{"claim":"Tailwind v4 has-checked / subgrid may not generate","verdict":"NOT REAL","evidence":"package.json tailwindcss ^4.3.5 supports both."}
+],
+"R4": [
+{"claim":"share-menu / share-post modules missing (build break)","verdict":"SNAPSHOT ARTIFACT","evidence":"Files exist untracked in src/components/report/."},
+{"claim":"Stale target in header search form (useState never resyncs)","verdict":"NOT REAL","evidence":"search-form.tsx:19; page segment remounts on param change in Next App Router and the typed value already matches; not demonstrable."},
+{"claim":"downloadBlob revokes object URL synchronously","verdict":"UNSURE","evidence":"export-file.ts:16; code as described, effect browser-dependent."},
+{"claim":"Tooltip can overflow chart vertically (only left clamped)","verdict":"MINOR/STYLE","evidence":"chart-tooltip.tsx:55 top=max(barTop-12,0); short bars let tooltip hang a few px below chart, pointer-events-none overlay, cosmetic."},
+{"claim":"Peak label spills past card edge when peak is last bucket","verdict":"MINOR/STYLE","evidence":"chart-svg.tsx peak text textAnchor=middle; svg margin-right 8px plus px-2 container padding and card padding absorb it; no visible border crossing demonstrated."},
+{"claim":"formatTime has no timeZone so reset time is shown in server/local zone with no label","verdict":"REAL","evidence":"format.ts:35 timeOfDay lacks timeZone; used in report-details.tsx:21 (server component) and report-message.tsx:43, with no zone label while page says dates are UTC."},
+{"claim":"next/image avatars may fail for SVG avatars","verdict":"NOT REAL","evidence":"GitHub avatars are raster PNG/JPEG on avatars.githubusercontent.com, whitelisted in next.config.ts."},
+{"claim":"Leaderboard bar fraction vs share use different bases when bots hidden","verdict":"MINOR/STYLE","evidence":"leaderboard-list.tsx topCount from shown, share from leaderboard.total; intentional."},
+{"claim":"WeeklyToggle aria-pressed masked when disabled","verdict":"MINOR/STYLE","evidence":"weekly-toggle.tsx:14 aria-pressed={pressed && !disabled}; deliberate, disabled button."}
+]
+}

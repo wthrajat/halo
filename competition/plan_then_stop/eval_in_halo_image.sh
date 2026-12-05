@@ -11,7 +11,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 if [ ! -x "$ENV_DIR/bin/python" ]; then
   uv venv --quiet --python 3.12 "$ENV_DIR"
-  uv pip install --quiet --python "$ENV_DIR/bin/python" vllm \
+  # Inkling 2 Mini's architecture (inkling2_loop) arrived in Transformers 5.24.
+  uv pip install --quiet --python "$ENV_DIR/bin/python" vllm "transformers>=5.24" \
     --extra-index-url "https://wheels.vllm.ai/$VLLM_COMMIT" --index-strategy unsafe-best-match
 fi
 exec "$ENV_DIR/bin/python" "$HERE/evaluate.py" --engine vllm "$@"

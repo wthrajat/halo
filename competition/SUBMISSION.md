@@ -37,6 +37,9 @@ rule.
 - Replies cut at the token cap: 0.94% to 0.69%. Tokens per reply: 396.3 to 412.7.
 - Greedy benchmarks: BFCL irrelevance, a tool call when none fits, 23.22% to 24.02%; BFCL all five categories
   82.64% to 82.22%; IFEval prompt-level strict 79.48% to 81.70%; GSM8K strict match 91.36% to 92.12%.
+- 109 fresh clarification chats written for this check, 3 seeds: 8.1% to 0.65%.
+- Retrained from the recipe with training seeds 1 and 2: 11.94% to 0.75% and to 0.5%.
+- MMLU, 1,000 seeded test questions, greedy: 82.2% to 82.8%.
 
 ## How to reproduce
 

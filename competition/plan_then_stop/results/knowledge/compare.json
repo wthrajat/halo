@@ -1,0 +1,13 @@
+{
+ "questions": 1000,
+ "base_accuracy": 82.2,
+ "tuned_accuracy": 82.8,
+ "difference_95ci": [
+  -0.9,
+  2.1
+ ],
+ "unanswered": {
+  "base": 111,
+  "tuned": 92
+ }
+}

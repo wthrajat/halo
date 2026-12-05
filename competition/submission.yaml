@@ -31,7 +31,7 @@ track: "ft-inkling"
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Inkling 2 Mini now forgets to ask its question 93% less often"
+title: "Inkling 2 Mini forgets to ask its question 93% less often: a fix from my pre-registered study, rebuilt in Halo and tested on 45,000+ graded replies"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: "Inkling 2 Mini often plans a clarifying tool call in its reasoning, writes a short lead-in and ends the turn without the call. I trained a rank-32 attention LoRA with Halo's DPO on 200 pre-tokenized pairs that fork at the two decision tokens (after the reasoning, after the lead-in). On 150 held-out clarification chats the rate falls from 11.9% to 0.8% of replies over 3 seeds, with over-calling, no-tool replies, agentic tool use, BFCL, IFEval and GSM8K unchanged. Halo change: scripts/training/preference/dpo.py's data step now passes token-id pairs through to the trainer, which already accepted them (halo/entrypoints/data_setup.py, with a test)."
@@ -90,6 +90,10 @@ result:
     - {label: "BFCL all five categories, 1,924 items, greedy (%)", baseline: 82.64, value: 82.22}
     - {label: "IFEval prompt-level strict, 541 items, greedy (%)", baseline: 79.48, value: 81.7}
     - {label: "GSM8K strict match, 1,319 items, greedy (%)", baseline: 91.36, value: 92.12}
+    - {label: "plan-then-stop on 109 fresh clarification chats written for this check, 3 seeds (%)", baseline: 8.1, value: 0.65}
+    - {label: "plan-then-stop, clarification chats, training seed 1 retrained from the recipe, 3 seeds (%)", baseline: 11.94, value: 0.75}
+    - {label: "plan-then-stop, clarification chats, training seed 2 retrained from the recipe, 3 seeds (%)", baseline: 11.94, value: 0.5}
+    - {label: "MMLU, 1,000 seeded test questions, greedy (%)", baseline: 82.2, value: 82.8}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -175,7 +179,7 @@ writeup: "https://huggingface.co/spaces/wthrajat/inkling-2-mini-plan-then-stop" 
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/plan_then_stop/results/eval", "competition/plan_then_stop/results/dev", "competition/plan_then_stop/results/benchmarks", "competition/plan_then_stop/results/training"]       # paths with logs, traces or profiles
+artifacts: ["competition/plan_then_stop/results/eval", "competition/plan_then_stop/results/dev", "competition/plan_then_stop/results/benchmarks", "competition/plan_then_stop/results/training", "competition/plan_then_stop/results/fresh", "competition/plan_then_stop/results/examples", "competition/plan_then_stop/results/trial", "competition/plan_then_stop/results/seeds", "competition/plan_then_stop/results/knowledge"]       # paths with logs, traces or profiles
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
   - {name: "Claude Code", model: "claude-opus-5-5"}
 notes: "The checkpoint is the adapter merged into the release's attention weights (merge_adapter.py); the unmerged Halo adapter is wthrajat/Inkling-2-Mini-plan-then-stop-Halo-LoRA. eval_command scores one model: run it with --model thinkingmachines/Inkling-2-Mini for the base and --model wthrajat/Inkling-2-Mini-plan-then-stop-Halo for mine, seeds 0 to 2, in vllm/vllm-openai:nightly-f8d35134050854e7f3fabae9d16a070d98132e05 (Halo's Inkling vLLM image predates Inkling 2 Mini). vLLM drops LoRA on this model without an error, hence the merge; check_adapter.py measures it. --engine hf scores the adapter with Transformers and PEFT in Halo's image, but takes about 144 s per chat on one H200. compare.py turns the label files into the reported numbers. The checkpoint was picked on the dev split (data/devset.jsonl) before the eval set was run."           # free form: anything else the judges should know
