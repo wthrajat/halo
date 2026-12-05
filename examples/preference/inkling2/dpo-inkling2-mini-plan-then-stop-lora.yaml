@@ -1,0 +1,55 @@
+# Inkling-2-Mini: DPO LoRA on one GPU that fixes "plan then stop", where the model writes a lead-in to a tool call and
+# ends its turn without the call. The pairs are pre-tokenized and differ only from the decision token on (the
+# block opener after thinking, or the token after a block's end), so the trainer reads their ids as they are.
+# Hyperparameters follow the published Tinker run: beta 0.5, rank 32, lr 1e-4 decaying linearly over one epoch of
+# 25 steps of 8 pairs. The published adapter is that run's step 5, so the run saves every 5 steps.
+# Launch:
+#   halo launch dpo examples/preference/inkling2/dpo-inkling2-mini-plan-then-stop-lora.yaml -n 1
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+use_liger_kernel: false
+
+# --- LoRA on the text tower's attention ---
+use_peft: true
+lora_r: 32
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset: prompt_ids / chosen_ids / rejected_ids ---
+dataset:
+- wthrajat/inkling-2-mini-plan-then-stop-dpo-pairs
+
+# --- DPO ---
+beta: 0.5
+loss_type: sigmoid
+max_length: 4096  # the longest pair is 1,979 tokens
+
+# --- Batch and schedule: 8 pairs per step, 25 steps ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+max_steps: 25
+learning_rate: 1.0e-04
+lr_scheduler_type: linear
+warmup_steps: 0
+adam_beta1: 0.9
+adam_beta2: 0.95
+adam_epsilon: 1.0e-08
+weight_decay: 0.0
+seed: 0
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Checkpointing & eval ---
+output_dir: checkpoints/dpo-inkling2-mini-plan-then-stop-lora
+save_strategy: steps
+save_steps: 5
+save_only_model: true
+eval_strategy: steps
+eval_steps: 5
+logging_steps: 1
+report_to: none
