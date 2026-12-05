@@ -52,7 +52,13 @@ this checkout, about 10 minutes; `merge_adapter.py` then folds step 25 into a co
 
 ## What it builds on
 
-BUILDS_ON
+- My earlier study, [github.com/wthrajat/plan-then-stop](https://github.com/wthrajat/plan-then-stop) and its
+  [paper](https://www.wthrajat.com/papers/plan-then-stop.pdf): the DPO pairs, the eval set, `label_v2` and the
+  benchmark harness. What is new here is the Halo training, the Halo fix, the merge for vLLM, the offline
+  evaluation and the checks.
+- vLLM nightly f8d3513 for sampling, Transformers for the model and chat template, tinker-cookbook's `tml_v0`
+  renderer for tokenizing the pairs and benchmark prompts.
+- Eval and benchmark data: WildChat-1M, IN3, BFCL v4, IFEval, GSM8K.
 
 ## Limits
 

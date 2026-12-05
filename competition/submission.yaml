@@ -159,14 +159,25 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:          # anyone else's published work you reused. You only get credit for what you add on top.
+  - "https://github.com/wthrajat/plan-then-stop (my earlier study: the DPO pairs, the eval set, label_v2 and the benchmark harness)"
+  - "https://www.wthrajat.com/papers/plan-then-stop.pdf (the study's paper and pre-registered evaluation)"
+  - "https://github.com/vllm-project/vllm (nightly f8d3513, sampling for every evaluation)"
+  - "https://github.com/huggingface/transformers (Inkling 2 Mini's modeling and chat template)"
+  - "https://github.com/thinking-machines-lab/tinker-cookbook (the tml_v0 renderer that tokenized the pairs and benchmark prompts)"
+  - "https://huggingface.co/datasets/allenai/WildChat-1M (83 eval requests, ODC-BY)"
+  - "https://huggingface.co/datasets/hbx/IN3 (35 eval requests, Apache 2.0)"
+  - "https://gorilla.cs.berkeley.edu/leaderboard.html (BFCL v4 data and checker)"
+  - "https://github.com/google-research/google-research/tree/master/instruction_following_eval (IFEval data and checker)"
+  - "https://huggingface.co/datasets/openai/gsm8k (GSM8K)"
 writeup: "https://huggingface.co/spaces/wthrajat/inkling-2-mini-plan-then-stop"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: ["competition/plan_then_stop/results/eval", "competition/plan_then_stop/results/dev", "competition/plan_then_stop/results/benchmarks", "competition/plan_then_stop/results/training"]       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
+agents:             # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Claude Code", model: "claude-opus-5-5"}
 notes: "The checkpoint is the adapter merged into the release's attention weights (merge_adapter.py); the unmerged Halo adapter is wthrajat/Inkling-2-Mini-plan-then-stop-Halo-LoRA. eval_command scores one model: run it with --model thinkingmachines/Inkling-2-Mini for the base and --model wthrajat/Inkling-2-Mini-plan-then-stop-Halo for mine, seeds 0 to 2, in vllm/vllm-openai:nightly-f8d35134050854e7f3fabae9d16a070d98132e05 (Halo's Inkling vLLM image predates Inkling 2 Mini). vLLM drops LoRA on this model without an error, hence the merge; check_adapter.py measures it. --engine hf scores the adapter with Transformers and PEFT in Halo's image, but takes about 144 s per chat on one H200. compare.py turns the label files into the reported numbers. The checkpoint was picked on the dev split (data/devset.jsonl) before the eval set was run."           # free form: anything else the judges should know
 limitations: "One model and one failure; the eval is mostly English (236 of 270 chats). The label is a rule (precision .86, recall .92 against the study's model-rated gold set), not a human judgement. 22 of 150 clarification chats still show at least one early stop in 24 replies."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
