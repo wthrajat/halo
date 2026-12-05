@@ -51,5 +51,6 @@ save_steps: 5
 save_only_model: true
 eval_strategy: steps
 eval_steps: 5
+generate_eval_examples: false  # generation renders prompts from conversations, and these pairs hold token ids
 logging_steps: 1
 report_to: none

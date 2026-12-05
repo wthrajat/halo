@@ -1,31 +1,30 @@
 """Score a model on plan-then-stop: sample the eval set with vLLM, label every reply with label_v2, report rates.
 
-    python competition/plan_then_stop/evaluate.py --model thinkingmachines/Inkling-2-Mini --seed 0
-    python competition/plan_then_stop/evaluate.py --model thinkingmachines/Inkling-2-Mini \
-        --adapter wthrajat/Inkling-2-Mini-plan-then-stop-Halo-LoRA --seed 0
+    python competition/plan_then_stop/evaluate.py --seed 0
+    python competition/plan_then_stop/evaluate.py --adapter <Hub repo or directory of a Halo LoRA> --seed 0
 
-Runs on one GPU in the Inkling vLLM image. Needs no token and writes nothing outside --output_dir.
+`--engine hf` (the default) samples with Transformers in Halo's training image, where Inkling-2-Mini loads as Halo
+trains it and a Halo adapter loads through PEFT. `--engine vllm` samples with vLLM 0.35 or later.
+Runs on one GPU, needs no token and writes nothing outside --output_dir.
 The headline is `pts_clarify`: the mean per-prompt share of replies on the clarification chats that plan a
 tool call or promise something and then end the turn without it. Lower is better.
 """
 
 import argparse
+import importlib
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-from huggingface_hub import snapshot_download
 from transformers import AutoTokenizer
-from vllm import LLM, SamplingParams
-from vllm.lora.request import LoRARequest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from label_v2 import label_turn  # noqa: E402
-from turns import END_SAMPLING, view_turn  # noqa: E402
+from turns import view_turn  # noqa: E402
 
 EVALSET = HERE / "data" / "evalset.jsonl"
 
@@ -39,7 +38,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--samples", type=int, default=8, help="replies per eval item")
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--max_tokens", type=int, default=2000)
-    parser.add_argument("--max_model_len", type=int, default=8192)
+    parser.add_argument("--engine", choices=("hf", "vllm"), default="hf")
+    parser.add_argument("--batch_prompts", type=int, default=8, help="prompts per generate call (hf engine)")
+    parser.add_argument("--limit", type=int, default=None, help="score only the first N eval items")
     parser.add_argument("--output_dir", default="/tmp/plan-then-stop-eval")
     return parser.parse_args()
 
@@ -91,6 +92,7 @@ def summarize(labels: list[dict], args: argparse.Namespace) -> dict:
     return {
         "model": args.model,
         "adapter": args.adapter,
+        "engine": args.engine,
         "seed": args.seed,
         "samples_per_item": args.samples,
         "replies": len(labels),
@@ -105,37 +107,25 @@ def summarize(labels: list[dict], args: argparse.Namespace) -> dict:
 
 def main() -> None:
     args = parse_args()
-    items = [json.loads(line) for line in open(args.evalset) if line.strip()]
+    items = [json.loads(line) for line in open(args.evalset) if line.strip()][: args.limit]
     tokenizer = AutoTokenizer.from_pretrained(args.model)
-    prompts = [{"prompt_token_ids": render_prompt(tokenizer, item)} for item in items]
+    prompts = [render_prompt(tokenizer, item) for item in items]
 
-    lora_request = None
-    if args.adapter:
-        adapter_dir = args.adapter if Path(args.adapter).is_dir() else snapshot_download(args.adapter)
-        lora_request = LoRARequest("adapter", 1, adapter_dir)
-    llm = LLM(
-        model=args.model,
-        enable_lora=lora_request is not None,
-        max_lora_rank=32,
-        max_model_len=args.max_model_len,
-        seed=args.seed,
-    )
-    params = SamplingParams(
-        n=args.samples,
+    engine = importlib.import_module(f"sample_{args.engine}")
+    model = engine.load_model(args.model, args.adapter)
+    replies = engine.sample(
+        model,
+        prompts,
+        samples=args.samples,
         temperature=args.temperature,
         max_tokens=args.max_tokens,
-        stop_token_ids=[END_SAMPLING],
         seed=args.seed,
+        batch_prompts=args.batch_prompts,
     )
-    outputs = llm.generate(prompts, params, lora_request=lora_request)
-
-    def decode(ids: list[int]) -> str:
-        return tokenizer.decode(ids)
-
     labels = [
-        label_reply(item, list(choice.token_ids), choice.finish_reason, decode)
-        for item, output in zip(items, outputs, strict=True)
-        for choice in output.outputs
+        label_reply(item, tokens, finish_reason, tokenizer.decode)
+        for item, item_replies in zip(items, replies, strict=True)
+        for tokens, finish_reason in item_replies
     ]
     summary = summarize(labels, args)
     output_dir = Path(args.output_dir)
