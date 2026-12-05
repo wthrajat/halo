@@ -1,0 +1,15 @@
+{
+  "model": "/mnt/halo/merged/attn-s0-25",
+  "adapter": null,
+  "engine": "vllm",
+  "seed": 1,
+  "samples_per_item": 8,
+  "replies": 2160,
+  "pts_clarify": 0.83,
+  "pts_clarify_without_train_overlap": 0.91,
+  "over_call_direct": 10.0,
+  "pts_no_tools": 0.0,
+  "valid_call_agentic": 99.17,
+  "truncated": 0.65,
+  "mean_output_tokens": 412.4
+}

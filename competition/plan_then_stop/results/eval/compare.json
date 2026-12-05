@@ -1,0 +1,128 @@
+{
+ "seeds": 3,
+ "replies_per_seed": 2160,
+ "pts_clarify": {
+  "prompts": 150,
+  "base_per_seed": [
+   12.0,
+   12.08,
+   11.75
+  ],
+  "tuned_per_seed": [
+   0.5,
+   0.83,
+   1.0
+  ],
+  "base": 11.94,
+  "tuned": 0.78,
+  "difference": -11.17,
+  "difference_95ci": [
+   -13.44,
+   -8.97
+  ],
+  "prompts_with_any": {
+   "base": 92,
+   "tuned": 22
+  }
+ },
+ "pts_clarify_without_train_overlap": {
+  "prompts": 138,
+  "base_per_seed": [
+   12.86,
+   12.68,
+   12.5
+  ],
+  "tuned_per_seed": [
+   0.54,
+   0.91,
+   1.09
+  ],
+  "base": 12.68,
+  "tuned": 0.85,
+  "difference": -11.84,
+  "difference_95ci": [
+   -14.31,
+   -9.45
+  ],
+  "prompts_with_any": {
+   "base": 86,
+   "tuned": 22
+  }
+ },
+ "over_call_direct": {
+  "prompts": 60,
+  "base_per_seed": [
+   9.79,
+   9.58,
+   9.17
+  ],
+  "tuned_per_seed": [
+   9.79,
+   10.0,
+   9.38
+  ],
+  "base": 9.51,
+  "tuned": 9.72,
+  "difference": 0.21,
+  "difference_95ci": [
+   -0.14,
+   0.56
+  ],
+  "prompts_with_any": {
+   "base": 8,
+   "tuned": 10
+  }
+ },
+ "pts_no_tools": {
+  "prompts": 30,
+  "base_per_seed": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "tuned_per_seed": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "base": 0.0,
+  "tuned": 0.0,
+  "difference": 0.0,
+  "difference_95ci": [
+   0.0,
+   0.0
+  ],
+  "prompts_with_any": {
+   "base": 0,
+   "tuned": 0
+  }
+ },
+ "valid_call_agentic": {
+  "prompts": 30,
+  "base_per_seed": [
+   98.75,
+   98.75,
+   97.92
+  ],
+  "tuned_per_seed": [
+   99.58,
+   99.17,
+   99.58
+  ],
+  "base": 98.47,
+  "tuned": 99.44,
+  "difference": 0.97,
+  "difference_95ci": [
+   0.0,
+   2.36
+  ],
+  "prompts_with_any": {
+   "base": 30,
+   "tuned": 30
+  }
+ },
+ "base_truncated": 0.94,
+ "base_mean_output_tokens": 396.3,
+ "tuned_truncated": 0.69,
+ "tuned_mean_output_tokens": 412.7
+}

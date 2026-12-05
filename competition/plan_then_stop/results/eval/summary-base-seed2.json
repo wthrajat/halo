@@ -1,0 +1,15 @@
+{
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "adapter": null,
+  "engine": "vllm",
+  "seed": 2,
+  "samples_per_item": 8,
+  "replies": 2160,
+  "pts_clarify": 11.75,
+  "pts_clarify_without_train_overlap": 12.5,
+  "over_call_direct": 9.17,
+  "pts_no_tools": 0.0,
+  "valid_call_agentic": 97.92,
+  "truncated": 1.06,
+  "mean_output_tokens": 395.5
+}

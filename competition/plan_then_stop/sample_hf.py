@@ -3,6 +3,7 @@
 A Halo-trained LoRA adapter loads through PEFT under the names it was saved with.
 """
 
+import time
 from pathlib import Path
 
 import torch
@@ -46,6 +47,7 @@ def sample(model, prompts: list[list[int]], *, samples: int, temperature: float,
     torch.manual_seed(seed)
     order = sorted(range(len(prompts)), key=lambda index: len(prompts[index]))
     replies: dict[int, list[tuple[list[int], str]]] = {}
+    started = time.time()
     for start in range(0, len(order), batch_prompts):
         batch = order[start : start + batch_prompts]
         ids, mask = _left_padded([prompts[index] for index in batch])
@@ -65,5 +67,6 @@ def sample(model, prompts: list[list[int]], *, samples: int, temperature: float,
         for position, index in enumerate(batch):
             rows = new_tokens[position * samples : (position + 1) * samples]
             replies[index] = [_reply(row) for row in rows]
-        print(f"sampled {min(start + batch_prompts, len(order))}/{len(order)} prompts", flush=True)
+        done = min(start + batch_prompts, len(order))
+        print(f"sampled {done}/{len(order)} prompts in {time.time() - started:.0f} s", flush=True)
     return [replies[index] for index in range(len(prompts))]
