@@ -6,7 +6,7 @@
     python competition/plan_then_stop/agent_trial.py run repo.json episodes.jsonl --model <model>
 
 The agent gets four tools (list_files, read_file, search_code, ask_user) and a vague request. Each episode runs
-until the model ends a turn without a tool call, or 16 turns. Every turn is labelled with label_v2, so an
+until the model ends a turn without a tool call, or --max_turns turns. Every turn is labelled with label_v2, so an
 episode that ends on a lead-in with no call ("Let me look through the components...") shows up as
 plan-then-stop. ask_user gets the same fixed answer in every episode.
 """
@@ -25,7 +25,6 @@ from turns import END_SAMPLING, view_turn  # noqa: E402
 
 TEXT_SUFFIXES = {".ts", ".tsx", ".js", ".mjs", ".json", ".css", ".md", ".svg", ".yml", ".yaml"}
 SKIPPED_FILES = {"bun.lock", "package-lock.json"}
-MAX_TURNS = 16
 READ_LINES = 250
 SEARCH_HITS = 40
 SYSTEM = (
@@ -109,7 +108,7 @@ def _assistant_message(view: dict) -> dict:
     return message
 
 
-def run(repo_path: str, destination: str, model_id: str, samples: int, max_model_len: int) -> None:
+def run(repo_path: str, destination: str, model_id: str, samples: int, max_model_len: int, max_turns: int) -> None:
     from transformers import AutoTokenizer  # noqa: PLC0415 - the GPU step alone needs the model stack
     from vllm import LLM, SamplingParams  # noqa: PLC0415
 
@@ -123,7 +122,7 @@ def run(repo_path: str, destination: str, model_id: str, samples: int, max_model
          "turns": [], "end": None}
         for task in TASKS for sample in range(samples)
     ]
-    for step in range(MAX_TURNS):
+    for step in range(max_turns):
         active = [episode for episode in episodes if episode["end"] is None]
         if not active:
             break
@@ -193,14 +192,15 @@ def main() -> None:
     trial.add_argument("destination")
     trial.add_argument("--model", required=True)
     trial.add_argument("--samples", type=int, default=8, help="episodes per task")
-    trial.add_argument("--max_model_len", type=int, default=32768)
+    trial.add_argument("--max_model_len", type=int, default=65536)
+    trial.add_argument("--max_turns", type=int, default=40)
     report = commands.add_parser("summary")
     report.add_argument("episodes")
     args = parser.parse_args()
     if args.command == "snapshot":
         snapshot(args.repo, args.destination)
     elif args.command == "run":
-        run(args.repo_json, args.destination, args.model, args.samples, args.max_model_len)
+        run(args.repo_json, args.destination, args.model, args.samples, args.max_model_len, args.max_turns)
     else:
         summarize(args.episodes)
 

@@ -31,7 +31,7 @@ track: "ft-inkling"
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Two-token DPO in Halo stops Inkling 2 Mini from ending its turn before the tool call it planned"
+title: "Inkling 2 Mini now forgets to ask its question 93% less often, after a 10-minute Halo fine-tune"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: "Inkling 2 Mini often plans a clarifying tool call in its reasoning, writes a short lead-in and ends the turn without the call. I trained a rank-32 attention LoRA with Halo's DPO on 200 pre-tokenized pairs that fork at the two decision tokens (after the reasoning, after the lead-in). On 150 held-out clarification chats the rate falls from 11.9% to 0.8% of replies over 3 seeds, with over-calling, no-tool replies, agentic tool use, BFCL, IFEval and GSM8K unchanged. Halo change: scripts/training/preference/dpo.py's data step now passes token-id pairs through to the trainer, which already accepted them (halo/entrypoints/data_setup.py, with a test)."
