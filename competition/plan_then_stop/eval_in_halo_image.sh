@@ -6,13 +6,16 @@
 set -euo pipefail
 
 VLLM_COMMIT=f8d35134050854e7f3fabae9d16a070d98132e05
+VLLM_VERSION=0.35.0rc1.dev290+gf8d351340
 ENV_DIR=${VLLM_ENV_DIR:-/tmp/plan-then-stop-vllm}
 HERE=$(cd "$(dirname "$0")" && pwd)
 
 if [ ! -x "$ENV_DIR/bin/python" ]; then
   uv venv --quiet --python 3.12 "$ENV_DIR"
-  # Inkling 2 Mini's architecture (inkling2_loop) arrived in Transformers 5.24.
-  uv pip install --quiet --python "$ENV_DIR/bin/python" vllm "transformers>=5.24" \
-    --extra-index-url "https://wheels.vllm.ai/$VLLM_COMMIT" --index-strategy unsafe-best-match
+  # The nightly is a pre-release, which uv skips unless pinned. Inkling 2 Mini's architecture (inkling2_loop)
+  # arrived in Transformers 5.24.
+  uv pip install --quiet --python "$ENV_DIR/bin/python" "vllm==$VLLM_VERSION" "transformers>=5.24" \
+    --extra-index-url "https://wheels.vllm.ai/$VLLM_COMMIT" --index-strategy unsafe-best-match \
+    --prerelease=allow --torch-backend=auto
 fi
 exec "$ENV_DIR/bin/python" "$HERE/evaluate.py" --engine vllm "$@"
