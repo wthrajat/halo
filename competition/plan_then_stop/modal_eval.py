@@ -1,9 +1,12 @@
 """Run evaluate.py on one Modal H200: `--engine hf` in Halo's training image, `--engine vllm` in vLLM nightly.
 
-    modal run competition/plan_then_stop/modal_eval.py --name base-s0 --args "--seed 0"
-    modal run competition/plan_then_stop/modal_eval.py --name dpo-s0 \
+    modal run competition/plan_then_stop/modal_eval.py::main --name base-s0 --args "--seed 0"
+    modal run competition/plan_then_stop/modal_eval.py::main --name dpo-s0 \
         --args "--adapter /mnt/halo/checkpoints/<run>/checkpoint-5 --seed 0"
-    modal run competition/plan_then_stop/modal_eval.py --name base-vllm-s0 --engine vllm --args "--seed 0"
+    modal run competition/plan_then_stop/modal_eval.py::main --name base-vllm-s0 --engine vllm --args "--seed 0"
+    modal run competition/plan_then_stop/modal_eval.py::main --name bench-base --engine vllm --script benchmarks.py \
+        --args "sample /mnt/halo/bench/prompts.jsonl /mnt/halo/bench/base.raw.jsonl"
+    modal run competition/plan_then_stop/modal_eval.py::sweep --jobs "a|--seed 0;;b|--seed 1"
 
 Summaries and per-reply labels land on the `halo-runs` Volume under /eval/<name>.
 """
@@ -48,14 +51,10 @@ FUNCTION_OPTIONS = {
 }
 
 
-def _run(name: str, engine: str, args: list[str]) -> int:
-    command = [
-        "python3",
-        "/root/plan_then_stop/evaluate.py",
-        f"--engine={engine}",
-        f"--output_dir={VOLUME_ROOT}/eval/{name}",
-        *args,
-    ]
+def _run(name: str, engine: str, script: str, args: list[str]) -> int:
+    command = ["python3", f"/root/plan_then_stop/{script}", *args]
+    if script == "evaluate.py":
+        command[2:2] = [f"--engine={engine}", f"--output_dir={VOLUME_ROOT}/eval/{name}"]
     print("+", shlex.join(command), flush=True)
     returncode = subprocess.run(command).returncode
     volume.commit()
@@ -63,18 +62,31 @@ def _run(name: str, engine: str, args: list[str]) -> int:
 
 
 @app.function(image=halo_image, **FUNCTION_OPTIONS)
-def evaluate_hf(name: str, args: list[str]) -> int:
-    return _run(name, "hf", args)
+def evaluate_hf(name: str, script: str, args: list[str]) -> int:
+    return _run(name, "hf", script, args)
 
 
 @app.function(image=vllm_image, **FUNCTION_OPTIONS)
-def evaluate_vllm(name: str, args: list[str]) -> int:
-    return _run(name, "vllm", args)
+def evaluate_vllm(name: str, script: str, args: list[str]) -> int:
+    return _run(name, "vllm", script, args)
 
 
 @app.local_entrypoint()
-def main(name: str, engine: str = "hf", args: str = "") -> None:
+def sweep(jobs: str, engine: str = "vllm") -> None:
+    """Several evaluate.py runs from one app, each on its own GPU: `jobs` is "name|args;;name|args"."""
     function = {"hf": evaluate_hf, "vllm": evaluate_vllm}[engine]
-    returncode = function.remote(name, shlex.split(args))
+    calls = []
+    for job in filter(str.strip, jobs.split(";;")):
+        name, args = job.split("|", 1)
+        calls.append((name.strip(), function.spawn(name.strip(), "evaluate.py", shlex.split(args))))
+    failed = [name for name, call in calls if call.get() != 0]
+    if failed:
+        raise SystemExit(f"failed: {', '.join(failed)}")
+
+
+@app.local_entrypoint()
+def main(name: str, engine: str = "hf", script: str = "evaluate.py", args: str = "") -> None:
+    function = {"hf": evaluate_hf, "vllm": evaluate_vllm}[engine]
+    returncode = function.remote(name, script, shlex.split(args))
     if returncode != 0:
         raise SystemExit(returncode)

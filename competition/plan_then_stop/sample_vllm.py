@@ -1,33 +1,23 @@
-"""Sample replies with vLLM (0.35 or later, which serves Inkling-2-Mini). A Halo-trained adapter is renamed to
-vLLM's module names on the way in."""
+"""Sample replies with vLLM (0.35 or later, which serves Inkling-2-Mini).
 
-import tempfile
-from pathlib import Path
+vLLM accepts a LoRA adapter on Inkling-2-Mini's attention and then leaves the outputs unchanged (check_adapter.py
+measures a zero log-probability shift where Transformers with PEFT measures the trained one). So this engine
+refuses adapters: merge one into the release with merge_adapter.py and pass the merged checkpoint as the model.
+"""
 
-from huggingface_hub import snapshot_download
 from vllm import LLM, SamplingParams
-from vllm.lora.request import LoRARequest
 
-from export_vllm_adapter import export_adapter, is_halo_adapter
 from turns import END_SAMPLING
 
 
 class VllmModel:
     def __init__(self, model_id: str, adapter: str | None, max_model_len: int = 8192):
-        self.lora_request = None
         if adapter:
-            adapter_dir = Path(adapter if Path(adapter).is_dir() else snapshot_download(adapter))
-            if is_halo_adapter(adapter_dir):
-                served_dir = Path(tempfile.mkdtemp(prefix="vllm-adapter-"))
-                export_adapter(adapter_dir, served_dir)
-                adapter_dir = served_dir
-            self.lora_request = LoRARequest("adapter", 1, str(adapter_dir))
-        self.llm = LLM(
-            model=model_id,
-            enable_lora=self.lora_request is not None,
-            max_lora_rank=32,
-            max_model_len=max_model_len,
-        )
+            raise ValueError(
+                "vLLM drops LoRA on Inkling-2-Mini without an error. Merge the adapter into the release with "
+                "merge_adapter.py and pass the merged checkpoint as --model, or use --engine hf."
+            )
+        self.llm = LLM(model=model_id, max_model_len=max_model_len)
 
 
 def load_model(model_id: str, adapter: str | None) -> VllmModel:
@@ -41,7 +31,5 @@ def sample(model: VllmModel, prompts: list[list[int]], *, samples: int, temperat
     params = SamplingParams(
         n=samples, temperature=temperature, max_tokens=max_tokens, stop_token_ids=[END_SAMPLING], seed=seed
     )
-    outputs = model.llm.generate(
-        [{"prompt_token_ids": prompt} for prompt in prompts], params, lora_request=model.lora_request
-    )
+    outputs = model.llm.generate([{"prompt_token_ids": prompt} for prompt in prompts], params)
     return [[(list(choice.token_ids), choice.finish_reason) for choice in output.outputs] for output in outputs]

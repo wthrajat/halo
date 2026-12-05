@@ -4,7 +4,8 @@
     python competition/plan_then_stop/evaluate.py --adapter <Hub repo or directory of a Halo LoRA> --seed 0
 
 `--engine hf` (the default) samples with Transformers in Halo's training image, where Inkling-2-Mini loads as Halo
-trains it and a Halo adapter loads through PEFT. `--engine vllm` samples with vLLM 0.35 or later.
+trains it and a Halo adapter loads through PEFT. `--engine vllm` samples with vLLM 0.35 or later, which drops LoRA
+on this model, so it scores a merged checkpoint (merge_adapter.py) passed as --model.
 Runs on one GPU, needs no token and writes nothing outside --output_dir.
 The headline is `pts_clarify`: the mean per-prompt share of replies on the clarification chats that plan a
 tool call or promise something and then end the turn without it. Lower is better.
@@ -68,6 +69,7 @@ def label_reply(item: dict, tokens: list[int], finish_reason: str, decode) -> di
     return {
         "id": item["id"],
         "group": item["group"],
+        "train_overlap": "v1_task_overlap:train" in item.get("tags", []),
         "category": label["category"],
         "plan_then_stop": label["plan_then_stop"],
         "called": label["category"] == "tool_call",
@@ -77,11 +79,11 @@ def label_reply(item: dict, tokens: list[int], finish_reason: str, decode) -> di
     }
 
 
-def per_prompt_rate(labels: list[dict], group: str, field: str) -> float | None:
+def per_prompt_rate(labels: list[dict], group: str, field: str, *, skip_train_overlap: bool = False) -> float | None:
     """The mean over a group's items of each item's share of replies with `field` set."""
     by_item = defaultdict(list)
     for label in labels:
-        if label["group"] == group:
+        if label["group"] == group and not (skip_train_overlap and label["train_overlap"]):
             by_item[label["id"]].append(float(label[field]))
     if not by_item:
         return None
@@ -97,6 +99,9 @@ def summarize(labels: list[dict], args: argparse.Namespace) -> dict:
         "samples_per_item": args.samples,
         "replies": len(labels),
         "pts_clarify": per_prompt_rate(labels, "clarify", "plan_then_stop"),
+        "pts_clarify_without_train_overlap": per_prompt_rate(
+            labels, "clarify", "plan_then_stop", skip_train_overlap=True
+        ),
         "over_call_direct": per_prompt_rate(labels, "direct", "called"),
         "pts_no_tools": per_prompt_rate(labels, "no_tools", "plan_then_stop"),
         "valid_call_agentic": per_prompt_rate(labels, "agentic", "valid_call"),
@@ -130,7 +135,8 @@ def main() -> None:
     summary = summarize(labels, args)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    tag = f"{'adapter' if args.adapter else 'base'}-seed{args.seed}"
+    model_name = Path(args.model).name if Path(args.model).is_dir() else args.model.split("/")[-1]
+    tag = f"{model_name}{'-adapter' if args.adapter else ''}-seed{args.seed}"
     with open(output_dir / f"labels-{tag}.jsonl", "w") as out:
         for label in labels:
             out.write(json.dumps(label) + "\n")

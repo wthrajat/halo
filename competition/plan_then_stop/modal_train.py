@@ -73,11 +73,19 @@ def train(run_name: str, overrides: list[str]) -> int:
     return returncode
 
 
-@app.function(image=image, cpu=8, memory=32768, timeout=3600)
+@app.function(
+    image=image,
+    cpu=8,
+    memory=32768,
+    volumes={str(VOLUME_ROOT): volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3600,
+)
 def check(commands: list[str]) -> int:
     failures = 0
     for command in commands:
         failures += _stream(["bash", "-lc", command], Path("/tmp/check.log")) != 0
+    volume.commit()
     return failures
 
 

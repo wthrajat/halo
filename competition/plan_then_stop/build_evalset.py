@@ -34,6 +34,8 @@ def eval_item(row: dict) -> dict:
         "messages": with_parsed_arguments(case["conversation"]),
         "tools": [{"type": "function", "function": tool} for tool in case["tools"]],
         "effort": case["effort"],
+        # v1_task_overlap:train marks a chat that is the same kind of task as a training request, in other words.
+        "tags": [tag for tag in row["tags"] if tag.startswith("v1_task_overlap")],
     }
 
 
