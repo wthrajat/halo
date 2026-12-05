@@ -53,7 +53,7 @@ FUNCTION_OPTIONS = {
 
 
 def _run(name: str, engine: str, script: str, args: list[str]) -> int:
-    command = ["python3", f"/root/plan_then_stop/{script}", *args]
+    command = ["bash" if script.endswith(".sh") else "python3", f"/root/plan_then_stop/{script}", *args]
     if script == "evaluate.py":
         command[2:2] = [f"--engine={engine}", f"--output_dir={VOLUME_ROOT}/eval/{name}"]
     print("+", shlex.join(command), flush=True)

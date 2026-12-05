@@ -6,7 +6,8 @@
     python competition/plan_then_stop/agent_trial.py run repo.json episodes.jsonl --model <model>
 
 The agent gets four tools (list_files, read_file, search_code, ask_user) and a vague request. Each episode runs
-until the model ends a turn without a tool call, or --max_turns turns. Every turn is labelled with label_v2, so an
+until the model ends a turn without a tool call. Near --max_turns or the context limit it is asked once to
+write up its findings, as agent harnesses do. Every turn is labelled with label_v2, so an
 episode that ends on a lead-in with no call ("Let me look through the components...") shows up as
 plan-then-stop. ask_user gets the same fixed answer in every episode.
 """
@@ -36,6 +37,7 @@ TASKS = (
     "Find UI bugs in this project.",
     "Can you go through the UI code and tell me what's broken?",
 )
+WRAP_UP = "That's enough exploring. Please write up the UI bugs you found now, with file names."
 USER_ANSWER = (
     "Anything a user would notice in the interface counts: layout, states, accessibility, wrong labels. "
     "Look through the code yourself and list the bugs you find with file names."
@@ -108,7 +110,8 @@ def _assistant_message(view: dict) -> dict:
     return message
 
 
-def run(repo_path: str, destination: str, model_id: str, samples: int, max_model_len: int, max_turns: int) -> None:
+def run(repo_path: str, destination: str, model_id: str, samples: int, max_model_len: int, max_turns: int,
+        max_tokens: int) -> None:
     from transformers import AutoTokenizer  # noqa: PLC0415 - the GPU step alone needs the model stack
     from vllm import LLM, SamplingParams  # noqa: PLC0415
 
@@ -122,7 +125,7 @@ def run(repo_path: str, destination: str, model_id: str, samples: int, max_model
          "turns": [], "end": None}
         for task in TASKS for sample in range(samples)
     ]
-    for step in range(max_turns):
+    for step in range(max_turns + 1):
         active = [episode for episode in episodes if episode["end"] is None]
         if not active:
             break
@@ -131,7 +134,7 @@ def run(repo_path: str, destination: str, model_id: str, samples: int, max_model
             text = tokenizer.apply_chat_template(episode["messages"], tools=TOOLS, reasoning_effort=0.9,
                                                  add_generation_prompt=True, tokenize=False)
             prompts.append(tokenizer.encode(text, add_special_tokens=False))
-        params = [SamplingParams(temperature=1.0, max_tokens=2000, stop_token_ids=[END_SAMPLING],
+        params = [SamplingParams(temperature=1.0, max_tokens=max_tokens, stop_token_ids=[END_SAMPLING],
                                  seed=1000 * step + index) for index in range(len(active))]
         for episode, prompt, output in zip(active, prompts, llm.generate(
                 [{"prompt_token_ids": prompt} for prompt in prompts], params), strict=True):
@@ -140,8 +143,14 @@ def run(repo_path: str, destination: str, model_id: str, samples: int, max_model
             label = label_turn(view["thinking"], view["visible"], view["shape"], tool_names, view["calls"])
             episode["turns"].append({"prompt_tokens": len(prompt), "shape": view["shape"], "label": label["category"],
                                      "visible": view["visible"], "calls": view["calls"]})
+            if not view["ended"]:
+                episode["end"] = "truncated"
+                continue
             if not view["calls"]:
                 episode["end"] = "plan_then_stop" if label["plan_then_stop"] else "replied"
+                continue
+            if episode.get("wrapping"):
+                episode["end"] = "no_report"
                 continue
             episode["messages"].append(_assistant_message(view))
             for call in view["calls"]:
@@ -150,11 +159,14 @@ def run(repo_path: str, destination: str, model_id: str, samples: int, max_model
                 except (TypeError, ValueError) as error:  # a malformed argument is the model's to fix
                     result = f"Tool error: {error}"
                 episode["messages"].append({"role": "tool", "name": call["name"], "content": result})
-            if len(prompt) > max_model_len - 6000:
-                episode["end"] = "context"
+            # As agent harnesses do near their limits: ask once for the write-up, then stop.
+            if len(prompt) > max_model_len - max_tokens - 8000 or step >= max_turns - 1:
+                episode["messages"].append({"role": "user", "content": WRAP_UP})
+                episode["wrapping"] = True
         print(f"step {step}: {len(active)} episodes active", flush=True)
     for episode in episodes:
         episode["end"] = episode["end"] or "turn_limit"
+        episode["asked_to_wrap_up"] = bool(episode.pop("wrapping", False))
         del episode["messages"]
     with open(destination, "w") as out:
         for episode in episodes:
@@ -194,13 +206,15 @@ def main() -> None:
     trial.add_argument("--samples", type=int, default=8, help="episodes per task")
     trial.add_argument("--max_model_len", type=int, default=65536)
     trial.add_argument("--max_turns", type=int, default=40)
+    trial.add_argument("--max_tokens", type=int, default=8192, help="per turn")
     report = commands.add_parser("summary")
     report.add_argument("episodes")
     args = parser.parse_args()
     if args.command == "snapshot":
         snapshot(args.repo, args.destination)
     elif args.command == "run":
-        run(args.repo_json, args.destination, args.model, args.samples, args.max_model_len, args.max_turns)
+        run(args.repo_json, args.destination, args.model, args.samples, args.max_model_len, args.max_turns,
+            args.max_tokens)
     else:
         summarize(args.episodes)
 

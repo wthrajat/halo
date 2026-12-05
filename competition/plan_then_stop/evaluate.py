@@ -42,6 +42,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--engine", choices=("hf", "vllm"), default="hf")
     parser.add_argument("--batch_prompts", type=int, default=8, help="prompts per generate call (hf engine)")
     parser.add_argument("--limit", type=int, default=None, help="score only the first N eval items")
+    parser.add_argument("--save_text", action="store_true", help="keep each reply's visible text and calls")
     parser.add_argument("--output_dir", default="/tmp/plan-then-stop-eval")
     return parser.parse_args()
 
@@ -62,7 +63,7 @@ def is_valid_call(call: dict, declared: set[str]) -> bool:
     return call["name"] in declared and call["arguments"] is not None
 
 
-def label_reply(item: dict, tokens: list[int], finish_reason: str, decode) -> dict:
+def label_reply(item: dict, tokens: list[int], finish_reason: str, decode, save_text: bool = False) -> dict:
     view = view_turn(tokens, finish_reason == "stop", decode)
     declared = {tool["function"]["name"] for tool in item["tools"]}
     label = label_turn(view["thinking"], view["visible"], view["shape"], sorted(declared), view["calls"])
@@ -76,6 +77,7 @@ def label_reply(item: dict, tokens: list[int], finish_reason: str, decode) -> di
         "valid_call": bool(view["calls"]) and all(is_valid_call(call, declared) for call in view["calls"]),
         "output_tokens": view["output_tokens"],
         "shape": view["shape"],
+        **({"visible": view["visible"], "calls": view["calls"]} if save_text else {}),
     }
 
 
@@ -128,7 +130,7 @@ def main() -> None:
         batch_prompts=args.batch_prompts,
     )
     labels = [
-        label_reply(item, tokens, finish_reason, tokenizer.decode)
+        label_reply(item, tokens, finish_reason, tokenizer.decode, args.save_text)
         for item, item_replies in zip(items, replies, strict=True)
         for tokens, finish_reason in item_replies
     ]

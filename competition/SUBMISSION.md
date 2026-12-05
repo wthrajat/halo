@@ -44,11 +44,11 @@ rule.
 python competition/plan_then_stop/evaluate.py --engine vllm --model wthrajat/Inkling-2-Mini-plan-then-stop-Halo --seed 0
 ```
 
-One H200, about 8 minutes per run, in `vllm/vllm-openai:nightly-f8d35134050854e7f3fabae9d16a070d98132e05` (Halo's
+One H200 per run, in `vllm/vllm-openai:nightly-f8d35134050854e7f3fabae9d16a070d98132e05` (Halo's
 Inkling vLLM image predates Inkling 2 Mini). Run it with `--model thinkingmachines/Inkling-2-Mini` for the base,
 seeds 0 to 2, then `compare.py`. Training: `python scripts/training/preference/dpo.py
 examples/preference/inkling2/dpo-inkling2-mini-plan-then-stop-lora.yaml` on one H200 in the Halo 1.3.0 image with
-this checkout, about 10 minutes; `merge_adapter.py` then folds step 25 into a copy of the release.
+this checkout; `merge_adapter.py` then folds step 25 into a copy of the release.
 
 ## What it builds on
 

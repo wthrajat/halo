@@ -56,6 +56,8 @@ def main() -> None:
     report = {"seeds": len(runs["tuned"]), "replies_per_seed": len(runs["tuned"][0])}
     for name, (group, field, skip_overlap) in METRICS.items():
         rates = {arm: prompt_rates(arm_runs, group, field, skip_overlap) for arm, arm_runs in runs.items()}
+        if not rates["base"]:
+            continue  # an eval set without this group, such as the fresh clarification chats
         per_seed = {
             f"{arm}_per_seed": [round(seed_rate(run, group, field, skip_overlap), 2) for run in arm_runs]
             for arm, arm_runs in runs.items()
