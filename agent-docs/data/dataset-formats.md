@@ -90,7 +90,7 @@ RNG API, algorithm or per-split seed would swap the training corpus under an unc
 |--------|--------|---------|-------|--------------|
 | SFT | `scripts/training/sft.py` | `prompt` | `List[Dict]` | `conversation_field` |
 | SFT-VLM | `scripts/training/sft.py` | `prompt` | `List[Dict]` (multimodal) | `conversation_field` |
-| DPO | `scripts/training/preference/dpo.py` | `chosen`, `rejected` (+ optional `prompt`) | all `List[Dict]` | hardcoded |
+| DPO | `scripts/training/preference/dpo.py` | `chosen`, `rejected` (+ optional `prompt`), or token ids `prompt_ids`, `chosen_ids`, `rejected_ids` | all `List[Dict]`, or `List[int]` | hardcoded |
 | SMPO | `scripts/training/preference/smpo.py` | `chosen`, `rejected` (+ optional `prompt`) | all `List[Dict]` | hardcoded |
 | KTO | `scripts/training/preference/kto.py` | `prompt`, `completion`, `label`, or text `chosen`, `rejected` (+ optional `prompt`) | `List[Dict]`/`str`, bool; a pair's `chosen`/`rejected` `List[Dict]` or `str` | `completion_field`, `label_field` |
 | Offline GRPO | `scripts/training/grpo/offline.py` | `prompt`, `completions`, `rewards` | `List[Dict]`, `List[List[Dict]]`, `List[float]` | hardcoded |
@@ -295,6 +295,8 @@ The filter covers DPO, SMPO and reward modeling, text and image rows alike. A re
 On `allenai/llama-3.1-tulu-3-8b-preference-mixture` the filter drops 940 of 272,898 pairs (25 chosen, 915 rejected). A checkpoint trained on a dataset with such pairs resumes on fewer rows and skips batches by index, so it continues on other rows than its run would have. How a `precompute_ref_log_probs` resume treats a changed row count: [DPO → Resuming a precompute run](../training-methods/preference/dpo.md#resuming-a-precompute-run).
 
 Completions are rendered as `template(prompt + completion)` minus the rendered-prompt prefix, so strict chat templates (Qwen3.5) work and `prompt + chosen` always reconstructs the full conversation exactly. Text DPO and SMPO tokenize those strings themselves, each completion closed by the model's own turn terminator ([DPO → Text rows](../training-methods/preference/dpo.md#text-rows)).
+
+DPO also reads pairs already tokenized as TRL's collator reads them, `prompt_ids`, `chosen_ids` and `rejected_ids` (`List[int]` each), and passes them to the trainer as stored, with no chat template. This is the form for pairs that fork inside a turn, which no message list expresses. Such a run refuses `generate_eval_examples`, whose prompts are rendered from conversations.
 
 - DPO requires a reference model ([DPO → Reference model](../training-methods/preference/dpo.md#reference-model)).
 - SMPO is reference-model-free. Its VLM mode (any multimodal model; the trainer normalizes rows itself, so hub-shape

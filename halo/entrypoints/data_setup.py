@@ -22,6 +22,7 @@ from halo.data.conversation import template_column_kwargs
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter, resolve_map_num_proc, run_load_rank_first
 from halo.data.pipeline.preferences import (
     drop_empty_reply_pairs_from_splits,
+    has_tokenized_pairs,
     prepare_generative_dataset,
     prepare_preference_datasets,
 )
@@ -56,7 +57,12 @@ from halo.models.introspection.module_tree import (
 from halo.models.introspection.unwrapping import find_peft_model, unwrap_framework_wrappers
 from halo.models.media_placeholders import media_placeholder_ids, replaces_media_placeholder_ids
 from halo.models.moe.family_specs import find_moe_family_spec_for_config
-from halo.runtime.consensus import refusal_text, reject_across_ranks, run_on_rank0_raising_everywhere
+from halo.runtime.consensus import (
+    agree_probe_across_ranks,
+    refusal_text,
+    reject_across_ranks,
+    run_on_rank0_raising_everywhere,
+)
 from halo.runtime.filesystem import is_fs_save_rank
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.construction.training_args_overrides import uses_evaluation
@@ -697,14 +703,26 @@ def prepare_script_preference_data(
     *,
     is_vlm_data: bool,
     generation_max_prompt_length: int | None,
+    tokenized_pair_columns: tuple[str, ...] = (),
 ):
-    """``(train_dataset, eval_dataset, generate_callback)``, the callback ``None`` when nothing generates. VLM rows
-    pass through, after the empty-reply filter: both trainers chat-template and tokenize them themselves."""
+    """COLLECTIVE: ``(train_dataset, eval_dataset, generate_callback)``, the callback ``None`` when nothing generates.
+    VLM rows pass through, after the empty-reply filter: both trainers chat-template and tokenize them themselves.
+    Rows already holding ``tokenized_pair_columns``, the token ids the trainer's collator reads, pass through too:
+    there is no conversation to render. Raises on such rows under ``generate_eval_examples``, whose prompts are
+    rendered from conversations."""
     generate_dataset = None
     num_proc = resolve_map_num_proc(training_config.dataset_num_proc)
     # Before every template, the trainers' image renders included, and the generation prompts are the eval rows.
     train_split, test_split = drop_empty_reply_pairs_from_splits(ds, num_proc)
-    if is_vlm_data:
+    tokenized = bool(tokenized_pair_columns) and agree_probe_across_ranks(
+        has_tokenized_pairs(train_split, tokenized_pair_columns), "the train pairs", "Token-id pair columns"
+    )
+    if tokenized and args.generate_eval_examples:
+        raise ValueError(
+            f"generate_eval_examples renders each eval prompt from its conversation, and these pairs hold token ids "
+            f"only ({', '.join(tokenized_pair_columns)}). Set generate_eval_examples: false."
+        )
+    if is_vlm_data or tokenized:
         train_dataset, eval_dataset = train_split, test_split
     else:
         template_columns = template_column_kwargs(args)

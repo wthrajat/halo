@@ -134,6 +134,11 @@ def drop_empty_reply_pairs(dataset: Dataset, split_name: str, num_proc: int | No
     return dataset
 
 
+def has_tokenized_pairs(dataset: Dataset | IterableDataset | None, columns: tuple[str, ...]) -> bool:
+    """Whether ``dataset`` holds every one of ``columns``, the token ids a trainer's collator reads as they are."""
+    return bool(columns) and dataset is not None and set(columns).issubset(dataset.column_names or ())
+
+
 def drop_empty_reply_pairs_from_splits(ds, num_proc: int | None) -> tuple[Dataset, Dataset | None]:
     """COLLECTIVE: ``(train, test)`` through :func:`drop_empty_reply_pairs`, ``test`` ``None`` where ``ds`` has none."""
     test = ds.get("test")

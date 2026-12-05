@@ -120,6 +120,8 @@ class DistributedDPOTrainer(TRLPreferenceMixin, DistributedTrainerMixin, TRLData
     PP_REFUSAL = None
     # TRL concatenates chosen ⧺ rejected into one forward, so every MoE layer sees twice the rows.
     FORWARD_ROWS_PER_EXAMPLE = 2
+    # A split already holding these passes through the script's prep and the trainer's as it is.
+    TOKENIZED_PAIR_COLUMNS = tuple(_TRL_TOKEN_COLUMNS.values())
     REFERENCE_COLUMNS = ("ref_chosen_logps", "ref_rejected_logps")
     LIGER_DISABLE_REASON = (
         "Disabling TRL's use_liger_kernel for DPO: TRL's chunked DPO log-prob path refuses the router "

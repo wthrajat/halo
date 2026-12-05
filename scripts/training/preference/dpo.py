@@ -78,6 +78,7 @@ def main():
         tokenizer,
         is_vlm_data=is_vlm_data,
         generation_max_prompt_length=args.generation_max_prompt_length,
+        tokenized_pair_columns=DistributedDPOTrainer.TOKENIZED_PAIR_COLUMNS,
     )
 
     callbacks = configure_balancing_and_build_callbacks(
