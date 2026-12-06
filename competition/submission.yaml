@@ -31,7 +31,7 @@ track: "ft-inkling"
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Inkling 2 Mini forgets to ask its question 93% less often: a fix from my pre-registered study, rebuilt in Halo and tested on 45,000+ graded replies"
+title: "Fixing Inkling 2 Mini's tool-calling bug by 93%"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: "Inkling 2 Mini often plans a clarifying tool call in its reasoning, writes a short lead-in and ends the turn without the call. I trained a rank-32 attention LoRA with Halo's DPO on 200 pre-tokenized pairs that fork at the two decision tokens (after the reasoning, after the lead-in). On 150 held-out clarification chats the rate falls from 11.9% to 0.8% of replies over 3 seeds, with over-calling, no-tool replies, agentic tool use, BFCL, IFEval and GSM8K unchanged. Halo change: scripts/training/preference/dpo.py's data step now passes token-id pairs through to the trainer, which already accepted them (halo/entrypoints/data_setup.py, with a test)."
@@ -174,6 +174,7 @@ builds_on:          # anyone else's published work you reused. You only get cred
   - "https://gorilla.cs.berkeley.edu/leaderboard.html (BFCL v4 data and checker)"
   - "https://github.com/google-research/google-research/tree/master/instruction_following_eval (IFEval data and checker)"
   - "https://huggingface.co/datasets/openai/gsm8k (GSM8K)"
+  - "https://huggingface.co/datasets/cais/mmlu (MMLU, 1,000 test questions for the knowledge check)"
 writeup: "https://huggingface.co/spaces/wthrajat/inkling-2-mini-plan-then-stop"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
