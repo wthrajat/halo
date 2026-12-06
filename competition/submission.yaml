@@ -106,7 +106,7 @@ optimization:
   category: ""
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
-  dataset: "wthrajat/inkling-2-mini-plan-then-stop-dpo-pairs"
+  dataset: ""
   subset: ""
   dataset_reason: ""
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
@@ -119,8 +119,8 @@ finetune:
   checkpoint: "wthrajat/Inkling-2-Mini-plan-then-stop-Halo"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "examples/preference/inkling2/dpo-inkling2-mini-plan-then-stop-lora.yaml"            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
+  command: "python scripts/training/preference/dpo.py examples/preference/inkling2/dpo-inkling2-mini-plan-then-stop-lora.yaml"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "wthrajat/inkling-2-mini-plan-then-stop-dpo-pairs"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/plan_then_stop/build_pairs.py"      # path of the code that generated it
   generated_with: ["Tinker: thinkingmachines/Inkling-2-Mini"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash competition/plan_then_stop/eval_in_halo_image.sh --model thinkingmachines/Inkling-2-Mini --seed 0"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
